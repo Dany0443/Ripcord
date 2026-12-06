@@ -13,10 +13,31 @@ jobs:
     name: Lint, Test & Build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      app_changed: ${{ steps.changes.outputs.app_changed }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect application changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: |
+          if [[ "$BASE_SHA" == '0000000000000000000000000000000000000000' ]]; then
+            BASE_SHA=$(git mktree </dev/null)
+          elif ! git cat-file -e "$BASE_SHA^{commit}"; then
+            git fetch --no-tags origin "$BASE_SHA"
+          fi
+          changed=$(git diff --name-only --no-renames "$BASE_SHA" HEAD -- src/ public/)
+          if [[ -n "$changed" ]]; then
+            echo 'app_changed=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'app_changed=false' >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Node.js 24
         uses: actions/setup-node@v7
@@ -74,9 +95,11 @@ jobs:
           trap - EXIT
 
       - name: Set up Docker Buildx
+        if: steps.changes.outputs.app_changed == 'true'
         uses: docker/setup-buildx-action@v4
 
       - name: Build Docker image
+        if: steps.changes.outputs.app_changed == 'true'
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -84,3 +107,11 @@ jobs:
           tags: ripcord:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  docker-publish:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.test.outputs.app_changed == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker-publish.yml

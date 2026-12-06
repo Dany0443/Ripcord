@@ -14,7 +14,7 @@ Features:
 ### Docker Compose (recommended)
 
 ```bash
-git clone https://github.com/rusux64-bit/Ripcord.git
+git clone https://github.com/Dany0443/Ripcord.git
 cd Ripcord
 cp .env.example .env
 docker compose up -d
@@ -27,7 +27,7 @@ Open `http://localhost:5224`.
 Prerequisites: a current Node.js LTS, FFmpeg, and a recent `yt-dlp` binary on `PATH`.
 
 ```bash
-git clone https://github.com/rusux64-bit/Ripcord.git
+git clone https://github.com/Dany0443/Ripcord.git
 cd Ripcord
 cp .env.example .env
 npm ci --omit=dev
@@ -75,7 +75,7 @@ For age-restricted YouTube videos, Ripcord supports an isolated pool of throwawa
 ## Troubleshooting
 
 ### Rollback an image
-To roll back a faulty deployment, pin the previous commit SHA tag in `docker-compose.yml` (e.g. `image: ghcr.io/rusux64-bit/ripcord:sha-<commit>`) and run `docker compose up -d`.
+To roll back a faulty deployment, pin the previous commit SHA tag in `docker-compose.yml` (e.g. `image: ghcr.io/dany0443/ripcord:sha-<commit>`) and run `docker compose up -d`.
 
 ## License
 
